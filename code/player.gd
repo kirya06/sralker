@@ -83,7 +83,6 @@ func update_velocity_ground(delta) -> Vector3:
 		
 		velocity *= max(speed - drop, 0) / speed
 	
-	print(max_velocity * movement_speed)
 	return accelerate(wish_dir, max_velocity * movement_speed, delta)
 
 func update_velocity_air(delta):
