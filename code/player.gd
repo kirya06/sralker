@@ -11,6 +11,11 @@ var holding_crouch: bool
 @export var movement_speed : float = 1.0
 @export var auto_bhop : bool = false
 
+@export_subgroup("Lean")
+@export var lean_max_angle : float = 15
+@export var lean_speed : float = 0.25
+@export var lean_position_addition : float = 0.05
+
 const MAX_VELOCITY_AIR = 0.6
 const MAX_VELOCITY_GROUND = 6.0
 const MAX_VELOCITY_GROUND_WALK = MAX_VELOCITY_GROUND / 2
@@ -31,9 +36,18 @@ func _input(event: InputEvent) -> void:
 
 func  _handle_camera(event: InputEvent) -> void:
 	rotate_y(deg_to_rad(-event.relative.x * mouse_sensetivity))
-	$Head.rotate_x(deg_to_rad(-event.relative.y * mouse_sensetivity))
-	$Head.rotation.x = clamp($Head.rotation.x, deg_to_rad(-90), deg_to_rad(90))
+	$Spine/Head.rotate_x(deg_to_rad(-event.relative.y * mouse_sensetivity))
+	$Spine/Head.rotation.x = clamp($Spine/Head.rotation.x, deg_to_rad(-90), deg_to_rad(90))
 	
+
+func  _handle_lean(dir: float):
+	var zRot = lerpf($Spine.rotation.z, $Spine.rotation.z + (dir * lean_speed), 0.25)
+	if (dir == 0):
+		zRot = lerpf($Spine.rotation.z, 0, 0.25)
+		
+	$Spine.rotation.z = clamp(zRot, deg_to_rad(-lean_max_angle), deg_to_rad(lean_max_angle))
+	
+	$Spine.position.x = -zRot * lean_position_addition
 
 func _process(delta: float) -> void:
 	var inputDir = Input.get_vector("walk_left", "walk_right", "walk_up", "walk_down")
@@ -43,6 +57,8 @@ func _process(delta: float) -> void:
 	
 	holding_walk = Input.is_action_pressed("walk")
 	holding_crouch = Input.is_action_pressed("crouch")
+	
+	_handle_lean(Input.get_axis("lean_right", "lean_left"))
 	
 	process_movement(delta)
 	
