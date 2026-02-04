@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3 uid="uid://cbspec6ucvcgu"]
+
+[ext_resource type="Script" uid="uid://cnronbwssc0it" path="res://code/player.gd" id="1_72ieh"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_fp3wc"]
+
+[node name="Player" type="CharacterBody3D"]
+script = ExtResource("1_72ieh")
+mouse_sensetivity = 0.15
+movement_speed = 0.87
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("CylinderShape3D_fp3wc")
+
+[node name="Head" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65556103, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Head"]
+fov = 90.0
