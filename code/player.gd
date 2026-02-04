@@ -29,6 +29,8 @@ var friction = 8
 
 func _ready() -> void:
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	# todo logic for hiding it on client only
+	$Spine/Head/Camera3D.set_cull_mask_value(5, false)
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
@@ -41,7 +43,7 @@ func  _handle_camera(event: InputEvent) -> void:
 	
 
 func  _handle_lean(dir: float):
-	var zRot = lerpf($Spine.rotation.z, $Spine.rotation.z + (dir * lean_speed), 0.25)
+	var zRot = lerpf($Spine.rotation.z, $Spine.rotation.z + (dir * lean_speed), 0.15)
 	if (dir == 0):
 		zRot = lerpf($Spine.rotation.z, 0, 0.25)
 		
