@@ -20,7 +20,7 @@ const MAX_VELOCITY_AIR = 0.6
 const MAX_VELOCITY_GROUND = 6.0
 const MAX_VELOCITY_GROUND_WALK = MAX_VELOCITY_GROUND / 2
 const MAX_VELOCITY_GROUND_CROUCH = MAX_VELOCITY_GROUND / 3
-const MAX_ACCELERATION = 10 * MAX_VELOCITY_GROUND
+const MAX_ACCELERATION = 7 * MAX_VELOCITY_GROUND
 const GRAVITY = 15.34
 const STOP_SPEED = 1.5
 const JUMP_IMPULSE = sqrt(2 * GRAVITY * 0.85)
@@ -35,12 +35,22 @@ func _ready() -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 		_handle_camera(event)
+		
+	if event is InputEventMouseButton:
+		if event.is_pressed():
+			var dt = 0
+			
+			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+				dt = -1
+			if event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				dt = 1
+			
+			_handle_weapon_holster_scroll(dt)
 
 func  _handle_camera(event: InputEvent) -> void:
 	rotate_y(deg_to_rad(-event.relative.x * mouse_sensetivity))
 	$Spine/Head.rotate_x(deg_to_rad(-event.relative.y * mouse_sensetivity))
 	$Spine/Head.rotation.x = clamp($Spine/Head.rotation.x, deg_to_rad(-90), deg_to_rad(90))
-	
 
 func  _handle_lean(dir: float):
 	var zRot = lerpf($Spine.rotation.z, $Spine.rotation.z + (dir * lean_speed), 0.15)
@@ -51,6 +61,18 @@ func  _handle_lean(dir: float):
 	
 	$Spine.position.x = -zRot * lean_position_addition
 
+func _handle_weapon():
+	if Input.is_action_just_pressed("attack1"):
+		if $WeaponHolster.active_weapon_node != null:
+			$WeaponHolster.active_weapon_node.trigger_pull()
+
+func _handle_weapon_holster_scroll(dt : int):
+	$WeaponHolster.scroll(dt)
+
+## todo
+func _handle_weapon_holster_nums():
+	pass
+
 func _process(delta: float) -> void:
 	var inputDir = Input.get_vector("walk_left", "walk_right", "walk_up", "walk_down")
 	
@@ -60,6 +82,9 @@ func _process(delta: float) -> void:
 	holding_walk = Input.is_action_pressed("walk")
 	holding_crouch = Input.is_action_pressed("crouch")
 	
+	
+	
+	_handle_weapon()
 	_handle_lean(Input.get_axis("lean_right", "lean_left"))
 	
 	process_movement(delta)
